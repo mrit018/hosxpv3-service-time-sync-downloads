@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOPH HIS Connect - Service Time API</title>
+<style>
+  body { margin: 0; background: #f5f6f8; color: #1e2228;
+         font-family: "Segoe UI", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+         line-height: 1.65; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; background: #fff; }
+  a { color: #0e7c76; }
+  code { background: #eef1f4; border-radius: 4px; padding: 1px 5px;
+         font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; }
+  pre { background: #101820; color: #e6edf3; padding: 16px; border-radius: 8px; overflow: auto; }
+  pre code { background: none; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e6ea; vertical-align: top; }
+  th { background: #f7f9fa; }
+  blockquote { border-left: 4px solid #20b2aa; margin: 16px 0; padding: 8px 16px;
+               background: #f0fbfa; color: #4b5560; }
+  .back { display: inline-block; margin-bottom: 18px; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← กลับหน้าคู่มือการใช้งาน</a>
+<h1 id="his">เอกสารการพัฒนา "ลดรอคอย" HIS</h1>
+<blockquote>
+<p>การส่งข้อมูลระยะเวลารอคอยผู้ป่วยนอก (Service Time) จากระบบ HIS เข้าสู่ระบบส่วนกลางผ่าน API MOPH HIS Connect</p>
+<p>หน่วยงาน: กองบริหารการสาธารณสุข
+วันที่ในเอกสารต้นฉบับ: 15 ธันวาคม 2569
+ต้นฉบับ: https://docs.google.com/document/u/0/d/1N8iKzZ0NNP4mLZ-25Y0bulOmZhPOv3lTSOiIqhW86fE/mobilebasic
+Data Dictionary / ER Diagram: https://docs.google.com/spreadsheets/d/1T0k-XLGdCASyrOM9af_WZiYWratqopD_5-5nTA50zUQ/edit?gid=0#gid=0</p>
+<p>หมายเหตุ: เอกสารนี้แปลงจาก Google Doc ที่ถูก flatten เป็นข้อความ ตัวเลข/เครื่องหมายในคอลัมน์
+Index / Required / Default อาจคลาดเคลื่อน ให้ยึด Data Dictionary ต้นฉบับเป็นหลัก</p>
+</blockquote>
+<h2 id="_1">ตารางข้อมูล</h2>
+<h3 id="opd_visit">ตาราง <code>opd_visit</code></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Index</th>
+<th>Required</th>
+<th>Default</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>visit_id</td>
+<td>varchar(32)</td>
+<td>PK</td>
+<td>✓</td>
+<td></td>
+<td>เลขอ้างอิงที่ไม่ซ้ำ (hospcode + '-' + vn)</td>
+</tr>
+<tr>
+<td>hospcode</td>
+<td>varchar(9)</td>
+<td>Unique</td>
+<td>✓</td>
+<td></td>
+<td>รหัสสถานพยาบาล</td>
+</tr>
+<tr>
+<td>vn</td>
+<td>varchar(16)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>visit no</td>
+</tr>
+<tr>
+<td>visit_date</td>
+<td>date</td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td>วันที่รับบริการ</td>
+</tr>
+<tr>
+<td>prescription_no</td>
+<td>varchar(20)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>เลขที่ใบสั่งยา</td>
+</tr>
+<tr>
+<td>triage_level</td>
+<td>char(1)</td>
+<td></td>
+<td>✓</td>
+<td>5</td>
+<td>1-5 ตามมาตรฐาน emergency level (MOPH ED Triage / ESI Triage)</td>
+</tr>
+<tr>
+<td>service_type</td>
+<td>varchar(2)</td>
+<td></td>
+<td>✓</td>
+<td>1</td>
+<td>ประเภทการมารับบริการ (service_type)</td>
+</tr>
+<tr>
+<td>register_type</td>
+<td>varchar(2)</td>
+<td></td>
+<td></td>
+<td>1</td>
+<td>ประเภทการลงทะเบียน</td>
+</tr>
+<tr>
+<td>clinic_code</td>
+<td>varchar(10)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>local code แต่ละสถานพยาบาล</td>
+</tr>
+<tr>
+<td>clinic_type</td>
+<td>char(1)</td>
+<td></td>
+<td>✓</td>
+<td>G</td>
+<td>ประเภทห้องตรวจ (opd_clinic_type)</td>
+</tr>
+<tr>
+<td>time_appointment</td>
+<td>datetime</td>
+<td></td>
+<td></td>
+<td></td>
+<td>เวลานัดตามใบนัด</td>
+</tr>
+<tr>
+<td>time_arrival</td>
+<td>datetime</td>
+<td></td>
+<td></td>
+<td></td>
+<td>เวลามาถึง รพ.</td>
+</tr>
+<tr>
+<td>time_regis</td>
+<td>datetime</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>เวลาลงทะเบียน</td>
+</tr>
+<tr>
+<td>time_finished</td>
+<td>datetime</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>เวลาสิ้นสุดการให้บริการ</td>
+</tr>
+<tr>
+<td>result_code</td>
+<td>varchar(2)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>ผลการรักษา</td>
+</tr>
+<tr>
+<td>detail</td>
+<td>text</td>
+<td></td>
+<td></td>
+<td></td>
+<td>รายละเอียดอื่นๆ / หมายเหตุ</td>
+</tr>
+<tr>
+<td>data_source</td>
+<td>varchar(50)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>ระบบที่ส่งบันทึก เช่น HIS Connect</td>
+</tr>
+<tr>
+<td>consult</td>
+<td>tinyint</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>จำนวนการ Consult (Auto Count)</td>
+</tr>
+<tr>
+<td>investigation</td>
+<td>tinyint</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>จำนวนการ Investigation (Auto Count)</td>
+</tr>
+<tr>
+<td>minute_usage</td>
+<td>int</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>ระยะเวลาที่ใช้ทั้งหมด (Auto Calculate)</td>
+</tr>
+<tr>
+<td>minute_usage_detail</td>
+<td>json</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>ระยะเวลาที่ใช้แยก stage (Auto Calculate)</td>
+</tr>
+<tr>
+<td>client_ip</td>
+<td>varchar(32)</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>ip ที่บันทึก (Auto Detect)</td>
+</tr>
+<tr>
+<td>lastupdate</td>
+<td>timestamp</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>วันที่บันทึก/แก้ไขล่าสุด</td>
+</tr>
+</tbody>
+</table>
+<p><strong>หมายเหตุ:</strong> คอลัมน์ <code>consult</code>, <code>investigation</code>, <code>minute_usage</code>, <code>minute_usage_detail</code>,
+<code>client_ip</code>, <code>lastupdate</code> ไม่ต้องส่ง การคำนวณระยะเวลารอคอยจะใช้เงื่อนไข
+<code>service_type</code> และ <code>opd_clinic_type</code> ร่วมด้วยในบางกรณี เช่น การนัด, Telemed</p>
+<h3 id="opd_visit_timestamp">ตาราง <code>opd_visit_timestamp</code></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Index</th>
+<th>Required</th>
+<th>Default</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>log_id</td>
+<td>int</td>
+<td>PK</td>
+<td>✓</td>
+<td>Auto</td>
+<td>autoincrement ไม่ต้องส่งค่า</td>
+</tr>
+<tr>
+<td>visit_id</td>
+<td>varchar(32)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>อ้างอิง <code>opd_visit.visit_id</code></td>
+</tr>
+<tr>
+<td>vn</td>
+<td>varchar(16)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>กรณีไม่ตรงกับ <code>opd_visit</code> เช่น visit หลัง consult</td>
+</tr>
+<tr>
+<td>stage_code</td>
+<td>varchar(5)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>อ้างอิง <code>staging.stage_code</code></td>
+</tr>
+<tr>
+<td>reference_type</td>
+<td>varchar(10)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>ประเภทเลขอ้างอิง</td>
+</tr>
+<tr>
+<td>reference_code</td>
+<td>varchar(20)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>เช่น เลขที่ใบประกอบวิชาชีพ</td>
+</tr>
+<tr>
+<td>clinic_code</td>
+<td>varchar(10)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>กรณีคนละ Clinic กับ <code>opd_visit</code></td>
+</tr>
+<tr>
+<td>clinic_type</td>
+<td>char(1)</td>
+<td></td>
+<td>✓</td>
+<td>G</td>
+<td>กรณีคนละ Clinic กับ <code>opd_visit</code></td>
+</tr>
+<tr>
+<td>time_start</td>
+<td>datetime</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>เวลาเริ่มต้น</td>
+</tr>
+<tr>
+<td>time_end</td>
+<td>datetime</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>เวลาสิ้นสุด</td>
+</tr>
+<tr>
+<td>detail</td>
+<td>text</td>
+<td></td>
+<td></td>
+<td></td>
+<td>รายละเอียดอื่นๆ / หมายเหตุ</td>
+</tr>
+<tr>
+<td>lastupdate</td>
+<td>timestamp</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>วันที่บันทึก/แก้ไขล่าสุด</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lib_opd_clinic">ตาราง <code>lib_opd_clinic</code></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Index</th>
+<th>Required</th>
+<th>Default</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hospcode</td>
+<td>varchar(9)</td>
+<td>PK</td>
+<td>✓</td>
+<td></td>
+<td>รหัสสถานพยาบาล</td>
+</tr>
+<tr>
+<td>clinic_code</td>
+<td>varchar(10)</td>
+<td>PK</td>
+<td>✓</td>
+<td></td>
+<td>รหัสตามที่สถานพยาบาลกำหนด</td>
+</tr>
+<tr>
+<td>clinic_name</td>
+<td>varchar(50)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>ชื่อตามสถานพยาบาลกำหนด</td>
+</tr>
+<tr>
+<td>standard_code</td>
+<td>varchar(6)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>รหัสตาม กบรส. หรือ HDC</td>
+</tr>
+<tr>
+<td>detail</td>
+<td>text</td>
+<td></td>
+<td></td>
+<td></td>
+<td>รายละเอียดอื่นๆ / หมายเหตุ</td>
+</tr>
+<tr>
+<td>isactive</td>
+<td>tinyint</td>
+<td></td>
+<td></td>
+<td>1</td>
+<td>1 = ใช้งาน</td>
+</tr>
+<tr>
+<td>lastupdate</td>
+<td>timestamp</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>วันที่บันทึก/แก้ไขล่าสุด</td>
+</tr>
+</tbody>
+</table>
+<h3 id="diagnosis_opd">ตาราง <code>diagnosis_opd</code></h3>
+<p>ใช้มาตรฐานตาม HDC ได้โดยมี <code>hospcode + seq + diagcode</code> เป็น PK</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Index</th>
+<th>Required</th>
+<th>Default</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hospcode</td>
+<td>varchar(9)</td>
+<td>PK</td>
+<td>✓</td>
+<td></td>
+<td>รหัสสถานพยาบาล</td>
+</tr>
+<tr>
+<td>visit_id</td>
+<td>varchar(32)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>อ้างอิง <code>opd_visit.visit_id</code></td>
+</tr>
+<tr>
+<td>diagtype</td>
+<td>tinyint</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>ตามมาตรฐาน HDC</td>
+</tr>
+<tr>
+<td>diagcode_type</td>
+<td>varchar(5)</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>WHO, TM</td>
+</tr>
+<tr>
+<td>diagcode</td>
+<td>varchar(10)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>รหัส ICD</td>
+</tr>
+<tr>
+<td>lastupdate</td>
+<td>timestamp</td>
+<td></td>
+<td></td>
+<td>auto</td>
+<td>วันที่บันทึก/แก้ไขล่าสุด</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-reference">Data Reference</h2>
+<h3 id="service_type"><code>service_type</code></h3>
+<table>
+<thead>
+<tr>
+<th>service_code</th>
+<th>service_name</th>
+<th>hdc_code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ทั่วไป</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>นัด</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Telemedicine Service</td>
+<td>5</td>
+</tr>
+<tr>
+<td>99</td>
+<td>อื่นๆ</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="register_type"><code>register_type</code></h3>
+<table>
+<thead>
+<tr>
+<th>type_code</th>
+<th>type_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ทั่วไป</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ลงทะเบียนผ่าน KIOSK</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ลงทะเบียนผ่าน Application</td>
+</tr>
+<tr>
+<td>99</td>
+<td>อื่นๆ</td>
+</tr>
+</tbody>
+</table>
+<h3 id="opd_clinic_type"><code>opd_clinic_type</code></h3>
+<table>
+<thead>
+<tr>
+<th>type_code</th>
+<th>type_name</th>
+<th>isactive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G</td>
+<td>ทั่วไป</td>
+<td>1</td>
+</tr>
+<tr>
+<td>E</td>
+<td>ER</td>
+<td>1</td>
+</tr>
+<tr>
+<td>O</td>
+<td>นอกเวลาราชการ</td>
+<td>1</td>
+</tr>
+<tr>
+<td>S</td>
+<td>SMC Clinic</td>
+<td>1</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Premium clinic</td>
+<td>1</td>
+</tr>
+<tr>
+<td>V</td>
+<td>VIP Service</td>
+<td>1</td>
+</tr>
+<tr>
+<td>N</td>
+<td>อื่นๆ</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="triage"><code>triage</code></h3>
+<table>
+<thead>
+<tr>
+<th>triage_code</th>
+<th>triage_name</th>
+<th>color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Resuscitation วิกฤต เสี่ยงต่อชีวิต</td>
+<td>แดง</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Emergency ฉุกเฉิน, รุนแรง</td>
+<td>ชมพู</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Urgent เร่งด่วน</td>
+<td>เหลือง</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Less Urgent กึ่งเร่งด่วน, ไม่รุนแรง</td>
+<td>เขียว</td>
+</tr>
+<tr>
+<td>5</td>
+<td>None Urgent ไม่ฉุกเฉิน</td>
+<td>ขาว</td>
+</tr>
+<tr>
+<td>N</td>
+<td>ไม่สามารถระบุได้</td>
+<td>เทา</td>
+</tr>
+</tbody>
+</table>
+<h3 id="staging"><code>staging</code></h3>
+<table>
+<thead>
+<tr>
+<th>stage_code</th>
+<th>stage_name</th>
+<th>isactive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCR</td>
+<td>Nurse Screening</td>
+<td>1</td>
+</tr>
+<tr>
+<td>PE</td>
+<td>การตรวจรักษาพยาบาล</td>
+<td>1</td>
+</tr>
+<tr>
+<td>OBSV</td>
+<td>Observe เพื่อดูอาการ</td>
+<td>1</td>
+</tr>
+<tr>
+<td>LAB</td>
+<td>ส่งตรวจทางห้องปฏิบัติการ</td>
+<td>1</td>
+</tr>
+<tr>
+<td>XRAY</td>
+<td>ส่งตรวจทางรังสี</td>
+<td>1</td>
+</tr>
+<tr>
+<td>PATHO</td>
+<td>ส่งตรวจ Pathology</td>
+<td>1</td>
+</tr>
+<tr>
+<td>CYTO</td>
+<td>ส่งตรวจ Cytology</td>
+<td>1</td>
+</tr>
+<tr>
+<td>NEXIT</td>
+<td>Exit Clinic</td>
+<td>1</td>
+</tr>
+<tr>
+<td>CONS</td>
+<td>Consult</td>
+<td>1</td>
+</tr>
+<tr>
+<td>DRUG</td>
+<td>การรับยา</td>
+<td>1</td>
+</tr>
+<tr>
+<td>CASH</td>
+<td>การชำระเงิน</td>
+<td>1</td>
+</tr>
+<tr>
+<td>OTHER</td>
+<td>การให้บริการอื่นๆ ระหว่างวินิจฉัยหรือรักษา</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reference_type-staging"><code>reference_type</code> (ขึ้นกับ Staging)</h3>
+<table>
+<thead>
+<tr>
+<th>type_code</th>
+<th>type_name</th>
+<th>isactive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DR</td>
+<td>เลขประกอบวิชาชีพแพทย์</td>
+<td>1</td>
+</tr>
+<tr>
+<td>DENT</td>
+<td>เลขประกอบวิชาชีพทันตแพทย์</td>
+<td>1</td>
+</tr>
+<tr>
+<td>NURSE</td>
+<td>เลขประกอบวิชาชีพพยาบาล</td>
+<td>1</td>
+</tr>
+<tr>
+<td>LIC</td>
+<td>เลขประกอบวิชาชีพอื่นๆ</td>
+<td>1</td>
+</tr>
+<tr>
+<td>ORDNO</td>
+<td>Order No</td>
+<td>1</td>
+</tr>
+<tr>
+<td>DESVN</td>
+<td>VN ปลายทาง กรณี Consult</td>
+<td>1</td>
+</tr>
+<tr>
+<td>AREA</td>
+<td>รหัสพื้นที่ หน่วยงาน เช่น ห้องยา ER</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lib_result-type-out"><code>lib_result</code> (TYPE OUT)</h3>
+<table>
+<thead>
+<tr>
+<th>result_code</th>
+<th>result_name</th>
+<th>hdc_code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>กลับบ้าน</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>รับไว้รักษาต่อในแผนกผู้ป่วยใน (Admit)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ส่งต่อไปยังสถานพยาบาลอื่น (Refer)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>เสียชีวิตก่อนมาถึงสถานพยาบาล (Dead before arrival)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>เสียชีวิตระหว่างนำส่งสถานพยาบาล</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>เสียชีวิตในสถานพยาบาล</td>
+<td>6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ปฏิเสธการรักษา</td>
+<td>7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>หนีกลับ</td>
+<td>8</td>
+</tr>
+<tr>
+<td>9</td>
+<td>การให้บริการโดยไม่มีคำวินิจฉัยโรค</td>
+<td>9</td>
+</tr>
+<tr>
+<td>N</td>
+<td>ไม่ระบุ</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">เอกสารอ้างอิง</h2>
+<ul>
+<li>43 แฟ้มมาตรฐาน: https://hdata.moph.go.th/site/wp-content/uploads/2025/04/43-file-Structure_Version-2.4.128.04.68.pdf</li>
+<li>ข้อมูลพื้นฐาน: https://hdata.moph.go.th/site/?page_id=84</li>
+</ul>
+<h2 id="api-endpoint">API Endpoint</h2>
+<p><strong>Production URL:</strong> <code>https://nrefer.moph.go.th/api/his</code></p>
+<h3 id="authentication">Authentication</h3>
+<p><strong>Task: ร้องขอ Token</strong></p>
+<table>
+<thead>
+<tr>
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uri</td>
+<td><code>{url}/login/api-key</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td>GET</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>api_key</code>, <code>secret_key</code> [ตามระบบ MOPH HIS Connect]</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>status 200, token</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>status, message</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Task: ขอยุติการใช้ Token</strong></p>
+<table>
+<thead>
+<tr>
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uri</td>
+<td><code>{url}/login/token-expire</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td>GET</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td>Return</td>
+<td>status 200</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>status, message</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">ระยะเวลารอคอยผู้ป่วยนอก</h3>
+<p><strong>Task: บันทึกข้อมูล Service time</strong></p>
+<table>
+<thead>
+<tr>
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uri</td>
+<td><code>{url}/service-time/save-service-time</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td>POST</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>Authorization: Bearer</code>; ระบุ <code>Content-Encoding: gzip</code> ได้ถ้า zip body</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td><code>data = [ ... ]</code> (ดูด้านล่าง)</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>status 200, hospcode, array of result</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>status, message</td>
+</tr>
+</tbody>
+</table>
+<p>รูปแบบ body:</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;hospcode&quot;: &quot;...&quot;,
+      &quot;vn&quot;: &quot;...&quot;,
+      &quot;visit_date&quot;: &quot;YYYY-MM-DD&quot;,
+      &quot;opd_visit_timestamp&quot;: [
+        {
+          &quot;vn&quot;: &quot;...&quot;,
+          &quot;stage_code&quot;: &quot;...&quot;,
+          &quot;reference_type&quot;: &quot;...&quot;,
+          &quot;reference_code&quot;: &quot;...&quot;,
+          &quot;clinic_code&quot;: &quot;...&quot;,
+          &quot;clinic_type&quot;: &quot;G&quot;,
+          &quot;time_start&quot;: &quot;YYYY-MM-DD HH:MM:SS&quot;,
+          &quot;time_end&quot;: &quot;YYYY-MM-DD HH:MM:SS&quot;,
+          &quot;detail&quot;: &quot;...&quot;
+        }
+      ],
+      &quot;diagnosis_opd&quot;: [
+        { &quot;diagtype&quot;: 1, &quot;diagcode_type&quot;: &quot;WHO&quot;, &quot;diagcode&quot;: &quot;...&quot; }
+      ]
+    }
+  ]
+}
+</code></pre>
+<p>รูปแบบ response สำเร็จ:</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: 200,
+  &quot;hospcode&quot;: &quot;...&quot;,
+  &quot;result&quot;: {
+    &quot;rows&quot;: [
+      { &quot;status&quot;: 200, &quot;message&quot;: &quot;...&quot;, &quot;rowno&quot;: 1, &quot;vn&quot;: &quot;...&quot;, &quot;visit_id&quot;: &quot;...&quot; }
+    ]
+  }
+}
+</code></pre>
+<p><strong>หมายเหตุ:</strong> <code>data</code> ไม่ควรเกิน 5 MiB; ถ้าเกินให้แบ่ง batch และสามารถ gzip ก่อนส่งได้</p>
+<p><strong>Task: ร้องขอข้อมูล Service time ที่เคยบันทึกไว้ที่ส่วนกลาง</strong></p>
+<table>
+<thead>
+<tr>
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uri</td>
+<td><code>{url}/service-time/…</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td>POST</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Task: บันทึกข้อมูลทะเบียนห้องตรวจผู้ป่วยนอก</strong></p>
+<table>
+<thead>
+<tr>
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uri</td>
+<td><code>{url}/service-time/…</code></td>
+</tr>
+<tr>
+<td>Method</td>
+<td>POST</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="his-data-collector">HIS Data Collector</h2>
+<p>ระบบ HIS ที่รองรับการดึงข้อมูล:</p>
+<ul>
+<li>HOSxP XE V.4 (SQL)</li>
+<li>HOSxP V.3</li>
+<li>HospitalOS</li>
+<li>HI</li>
+<li>iHospital</li>
+<li>EPHIS</li>
+<li>HIMPRO</li>
+</ul>
+<h2 id="service-time-sync-app">หมายเหตุสำหรับการพัฒนาต่อ (Service Time Sync app)</h2>
+<ul>
+<li>ข้อมูลตั้งต้นใน HOSxP v3: ตาราง <code>service_time</code> (wide: <code>service1..20</code> + <code>serviceN_dep</code>)</li>
+<li>ปลายทางเดิม: <code>ovst_service_time</code> (HOSxP v4, long format)</li>
+<li>เป้าหมายใหม่: ส่งข้อมูลผ่าน API นี้ โดยแปลงเป็น
+  <code>opd_visit</code> + <code>opd_visit_timestamp</code> (+ <code>diagnosis_opd</code> ถ้ามี)</li>
+<li>สิ่งที่ต้องเตรียม: การขอ/เก็บ token, การจับคู่ <code>stage_code</code> กับช่องเวลา,
+  การ map <code>clinic_code</code>/<code>clinic_type</code> จาก HOSxP, การ batching ≤ 5 MiB และ gzip</li>
+</ul>
+</main>
+</body>
+</html>

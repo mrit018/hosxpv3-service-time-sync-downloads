@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือการใช้งาน — HOSxP Service Time Sync</title>
+<style>
+  :root {
+    --accent: #20b2aa;
+    --dark: #101820;
+    --text: #1e2228;
+    --muted: #6b7480;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e2e6ea;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+    line-height: 1.65;
+  }
+  a { color: #0e7c76; }
+  code {
+    background: #eef1f4;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 0.92em;
+  }
+  .hero {
+    background: var(--dark);
+    color: #fff;
+    padding: 56px 24px 48px;
+    border-bottom: 6px solid var(--accent);
+  }
+  .hero-inner { max-width: 980px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 2px 14px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  h1 { font-size: 42px; margin: 16px 0 8px; }
+  .hero p { color: #aab4be; max-width: 720px; margin: 6px 0; }
+  .hero .meta { color: #6e7a86; font-size: 14px; }
+  .btn {
+    display: inline-block;
+    margin-top: 22px;
+    background: var(--accent);
+    color: #062522;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 8px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  nav .nav-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 24px 80px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-top: 26px;
+  }
+  h2 { margin: 0 0 6px; font-size: 26px; }
+  h2 .num {
+    display: inline-block;
+    width: 34px;
+    height: 34px;
+    line-height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    font-size: 17px;
+    margin-right: 8px;
+  }
+  h3 { margin-top: 24px; font-size: 18px; }
+  .lead { color: var(--muted); margin-top: 0; }
+  figure { margin: 20px 0; }
+  figure img {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 22px rgba(16, 24, 32, 0.08);
+  }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; text-align: center; }
+  video { width: 100%; border-radius: 8px; background: #000; }
+  .steps { list-style: none; padding: 0; margin: 18px 0; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 10px 0 10px 46px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .steps li:last-child { border-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e6f7f6;
+    color: #0e7c76;
+    font-weight: 700;
+    text-align: center;
+    line-height: 28px;
+  }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: #f0fbfa;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .callout.warn { border-color: #f59e0b; background: #fffaf0; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f7f9fa; }
+  .tag {
+    display: inline-block;
+    background: #e6f7f6;
+    color: #0e7c76;
+    border-radius: 4px;
+    padding: 0 8px;
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px 0 60px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 32px; }
+    section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">HOSxP v3 → v4</span>
+    <h1>HOSxP Service Time Sync</h1>
+    <p>คู่มือการใช้งานโปรแกรมโอนเวลาให้บริการจาก <code>service_time</code> ไปยัง <code>ovst_service_time</code> พร้อมตัวเลือกช่วงวันที่, dry run และโหมดทำซ้ำแบบ realtime</p>
+    <p class="meta">Version 0.2.1 · Windows x64 · อัปเดตเมื่อ 20 ธันวาคม 2026</p>
+    <a class="btn" href="https://github.com/mrit018/hosxpv3-service-time-sync-downloads/releases">ดาวน์โหลดเวอร์ชันล่าสุด</a>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#video">วิดีโอแนะนำ</a>
+    <a href="#overview">ภาพรวม</a>
+    <a href="#install">ติดตั้ง</a>
+    <a href="#connection">เชื่อมต่อฐานข้อมูล</a>
+    <a href="#mapping">Mapping</a>
+    <a href="#sync">โอนข้อมูล</a>
+    <a href="#safety">ความปลอดภัย</a>
+    <a href="#update">อัปเดตโปรแกรม</a>
+    <a href="#troubleshoot">แก้ไขปัญหา</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="video">
+  <h2><span class="num">▶</span>วิดีโอแนะนำการใช้งาน</h2>
+  <p class="lead">ภาพรวมหน้าจอทั้งสามส่วนของโปรแกรม (ความยาวประมาณ 20 วินาที)</p>
+  <video controls poster="img/connection.png">
+    <source src="demo.mp4" type="video/mp4">
+    เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ — ดูรูปภาพประกอบด้านล่างแทนได้
+  </video>
+</section>
+
+<section id="overview">
+  <h2><span class="num">1</span>ภาพรวม</h2>
+  <p>ใน HOSxP v3 ตาราง <code>service_time</code> เก็บเวลาเป็นแบบ wide คือ 1 แถวต่อ visit (vn) มีช่องเวลา 20 ช่อง (<code>service1..service20</code>) ส่วน HOSxP v4/XE เก็บใน <code>ovst_service_time</code> แบบ long คือ 1 แถวต่อ vn + ห้องตรวจ + ประเภทบริการ</p>
+  <p>โปรแกรมนี้ทำหน้าที่:</p>
+  <ul>
+    <li>อ่านข้อมูลจาก <code>service_time</code> ทีละหน้า (batch) โดยไม่กินหน่วยความจำมาก</li>
+    <li>แปลงช่องเวลาตาม Mapping ที่ตั้งไว้ พร้อมเติม <code>depcode</code> จาก <code>ovst.main_dep</code></li>
+    <li>ข้ามรายการที่มีอยู่แล้วใน <code>ovst_service_time</code> (ทำซ้ำได้ปลอดภัย)</li>
+    <li>จองเลข id จากตาราง <code>serial</code> แบบ lock กันชนกับ HOSxP ที่เปิดใช้งานอยู่</li>
+    <li>แสดงความคืบหน้าและ log แบบ realtime ระหว่างทำงาน</li>
+  </ul>
+  <div class="callout">
+    <strong>ต้องมีอะไรบ้าง</strong>
+    Windows 10/11 x64 · MySQL 5.7+ หรือ MariaDB · สิทธิ์เขียนตาราง <code>ovst_service_time</code> และ <code>serial</code>
+  </div>
+</section>
+
+<section id="install">
+  <h2><span class="num">2</span>ดาวน์โหลดและติดตั้ง</h2>
+  <ol class="steps">
+    <li>ดาวน์โหลดไฟล์ <code>service_time_sync-&lt;version&gt;-windows-x64.zip</code> จากหน้า Releases ของ repo downloads</li>
+    <li>แตกไฟล์ zip ไว้ในโฟลเดอร์ที่ต้องการ (เช่น <code>C:\ServiceTimeSync</code>)</li>
+    <li>เปิด <code>service_time_sync.exe</code> ได้เลย ไม่ต้องติดตั้งเพิ่ม</li>
+  </ol>
+  <p>ภายใน zip มี:</p>
+  <table>
+    <tr><th>ไฟล์</th><th>หน้าที่</th></tr>
+    <tr><td><code>service_time_sync.exe</code></td><td>ตัวโปรแกรม</td></tr>
+    <tr><td><code>opengl32.dll</code>, <code>libgallium_wgl.dll</code></td><td>Mesa3D software OpenGL สำหรับเครื่องที่ไม่มี GPU driver (เช่น Remote Desktop หรือ VM)</td></tr>
+    <tr><td><code>README.md</code></td><td>เอกสารสรุป</td></tr>
+  </table>
+  <div class="callout">
+    <strong>เปิดได้ทีละโปรแกรม</strong>
+    ถ้าเปิดโปรแกรมใหม่ ขณะที่ตัวเก่ายังรันอยู่ ตัวเก่าจะถูกปิดอัตโนมัติ
+  </div>
+</section>
+
+<section id="connection">
+  <h2><span class="num">3</span>เชื่อมต่อฐานข้อมูล</h2>
+  <figure>
+    <img src="img/connection.png" alt="หน้าจอ Connection">
+    <figcaption>หน้า Connection: กรอกข้อมูล MySQL และทดสอบการเชื่อมต่อ</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>กรอก <strong>Host</strong>, <strong>Port</strong> (ปกติ 3306), <strong>User</strong>, <strong>Password</strong> และ <strong>Database</strong> ของ HOSxP</li>
+    <li>กด <strong>Test connection</strong> เพื่อตรวจสอบ (ผลจะแสดงใต้ปุ่ม)</li>
+    <li>กด <strong>Fetch type codes</strong> เพื่อดึงรายการ type code ที่มีจริงในฐานข้อมูลมาใช้ในหน้า Mapping</li>
+    <li>กด <strong>Save settings</strong> เพื่อจำค่าไว้ใช้ครั้งต่อไป</li>
+  </ol>
+  <div class="callout">
+    <strong>รหัสผ่านถูกเข้ารหัส</strong>
+    รหัสผ่านถูกเข้ารหัสด้วย Windows DPAPI ก่อนบันทึกลง <code>%APPDATA%\ServiceTimeSync\config.json</code> และถอดรหัสได้เฉพาะบัญชี Windows เดียวกันเท่านั้น
+  </div>
+  <p>มุมขวาบนของหน้าจอแสดง <strong>version</strong> และ <strong>วันที่ build</strong> ของโปรแกรมเสมอ</p>
+</section>
+
+<section id="mapping">
+  <h2><span class="num">4</span>ตั้งค่า Mapping</h2>
+  <figure>
+    <img src="img/mapping.png" alt="หน้าจอ Mapping">
+    <figcaption>หน้า Mapping: 20 ช่องเวลา พร้อมเปิด/ปิดและแก้ type code</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>แต่ละแถวคือช่องเวลา <code>serviceN</code> และคอลัมน์ <code>serviceN_dep</code></li>
+    <li>ติ๊ก <strong>On</strong> เฉพาะช่องที่ต้องการโอน</li>
+    <li>เลือกหรือพิมพ์ <strong>Type code</strong> ให้ตรงกับ <code>ovst_service_time_type_code</code></li>
+    <li>กด <strong>Save settings</strong> เมื่อตั้งค่าเสร็จ</li>
+  </ol>
+  <div class="callout">
+    <strong>ถ้าหลายช่อง map เป็น type เดียวกัน</strong>
+    ระบบจะเก็บเฉพาะช่องที่เวลาน้อยที่สุดต่อ (vn, type code) เพื่อไม่ให้เกิดแถวซ้ำ
+  </div>
+</section>
+
+<section id="sync">
+  <h2><span class="num">5</span>โอนข้อมูล</h2>
+  <figure>
+    <img src="img/sync.png" alt="หน้าจอ Sync">
+    <figcaption>หน้า Sync: เลือกโหมด ช่วงวันที่ และเริ่มทำงาน</figcaption>
+  </figure>
+
+  <h3>ตัวเลือกในหน้า Sync</h3>
+  <table>
+    <tr><th>ตัวเลือก</th><th>ความหมาย</th></tr>
+    <tr><td><strong>One-shot / Continuous</strong></td><td>ทำครั้งเดียวทั้งหมด หรือ ทำซ้ำทุก Poll seconds เฉพาะ visit ในช่วง Lookback days</td></tr>
+    <tr><td><strong>Dry run</strong></td><td>ตรวจและนับผลเท่านั้น ไม่เขียนลงฐานข้อมูล</td></tr>
+    <tr><td><strong>Backup before writing</strong></td><td>สำรอง <code>ovst_service_time</code> เป็นตาราง <code>ovst_service_time_bak_YYYYMMDD</code> ก่อนเขียน</td></tr>
+    <tr><td><strong>Batch rows</strong></td><td>จำนวนแถวต่อ transaction (ค่าเริ่มต้น 500)</td></tr>
+    <tr><td><strong>Page rows</strong></td><td>จำนวน visit ที่อ่านต่อรอบ</td></tr>
+    <tr><td><strong>Poll seconds</strong></td><td>ระยะเวลารอระหว่างรอบในโหมด Continuous</td></tr>
+    <tr><td><strong>Lookback days</strong></td><td>จำนวนวันย้อนหลังที่ตรวจในโหมด Continuous</td></tr>
+    <tr><td><strong>Fallback depcode</strong></td><td>ใช้เมื่อไม่พบ depcode จากข้อมูล (ค่าเริ่มต้น <code>001</code>)</td></tr>
+    <tr><td><strong>Computer name</strong></td><td>ค่าในคอลัมน์ <code>computer_name</code> ของแถวที่โอน (ใช้ตรวจย้อนหลังได้)</td></tr>
+    <tr><td><strong>Date range</strong></td><td>เลือกวันเริ่มต้น/สิ้นสุดด้วย date picker กรองตาม <code>ovst.vstdate</code> (กด <em>All dates</em> เพื่อล้าง)</td></tr>
+  </table>
+
+  <h3>ขั้นตอนที่แนะนำ</h3>
+  <ol class="steps">
+    <li>เปิด <strong>Dry run</strong> และ <strong>Backup</strong> ไว้ก่อน</li>
+    <li>เลือกช่วงวันที่ที่ต้องการ (ถ้าไม่เลือก = ทั้งหมด)</li>
+    <li>กด <strong>Start</strong> ดูตัวเลข <em>rows</em>, <em>skipped existing</em>, <em>no ovst</em>, <em>invalid time</em> ในหน้าสถิติและ log</li>
+    <li>ถ้าผลถูกต้อง ปิด Dry run แล้วกด Start อีกครั้งเพื่อเขียนจริง</li>
+    <li>กด <strong>Pause</strong> เพื่อหยุดชั่วคราว หรือ <strong>Stop</strong> เพื่อหยุดถาวร (batch ที่ commit แล้วจะคงอยู่)</li>
+  </ol>
+  <div class="callout warn">
+    <strong>ควรทดลองกับฐานข้อมูลสำรองก่อน</strong>
+    แม้โปรแกรมจะใช้ transaction ต่อ batch และสำรองตารางปลายทางให้ แต่ควรสำรองฐานข้อมูลจริงก่อนรันครั้งแรกเสมอ
+  </div>
+</section>
+
+<section id="safety">
+  <h2><span class="num">6</span>ความปลอดภัยของข้อมูล</h2>
+  <ul>
+    <li><strong>Transaction ต่อ batch</strong> — ถ้ายกเลิกกลางทาง แถวที่ยังไม่ commit จะถูก rollback ทั้งหมด</li>
+    <li><strong>จอง id แบบ lock</strong> — อ่าน/อัปเดต <code>serial.ovst_service_time_id</code> ด้วย <code>SELECT ... FOR UPDATE</code> ภายใน transaction เดียวกับการ insert</li>
+    <li><strong>ทำซ้ำได้ปลอดภัย</strong> — ข้าม (vn, type code) ที่มีอยู่ใน <code>ovst_service_time</code> แล้ว</li>
+    <li><strong>ไม่แก้ตารางอื่น</strong> — เขียนเฉพาะ <code>ovst_service_time</code> และขยับ <code>serial</code> เท่านั้น</li>
+    <li><strong>ตรวจ schema ก่อนทำงาน</strong> — ถ้าคอลัมน์ไม่ครบจะหยุดพร้อมข้อความบอกสาเหตุ</li>
+  </ul>
+</section>
+
+<section id="update">
+  <h2><span class="num">7</span>อัปเดตโปรแกรม</h2>
+  <p>โปรแกรมตรวจหาอัปเดตจาก GitHub Releases อัตโนมัติเมื่อเปิด และดูสถานะได้ในหน้า <strong>Connection → About &amp; updates</strong></p>
+  <ol class="steps">
+    <li>ดูเวอร์ชันปัจจุบันและวันที่ build</li>
+    <li>กด <strong>Check for updates</strong> (หรือรอการตรวจอัตโนมัติ)</li>
+    <li>ถ้ามีเวอร์ชันใหม่ กด <strong>Download &amp; install</strong> โปรแกรมจะดาวน์โหลด แทนที่ไฟล์เดิม และเปิดใหม่ให้อัตโนมัติ</li>
+  </ol>
+  <div class="callout">
+    <strong>กรณีอัปเดตอัตโนมัติไม่ได้</strong>
+    กด <strong>Open releases page</strong> เพื่อดาวน์โหลด zip ใหม่แล้วแตกทับโฟลเดอร์เดิมได้เลย (ปิดโปรแกรมก่อน)
+  </div>
+</section>
+
+<section id="troubleshoot">
+  <h2><span class="num">8</span>แก้ไขปัญหา</h2>
+  <table>
+    <tr><th>อาการ</th><th>วิธีแก้</th></tr>
+    <tr>
+      <td>หน้าต่างเปิดแล้วปิดเองในไม่กี่วินาที (เครื่องไม่มี GPU driver)</td>
+      <td>โปรแกรมตั้ง <code>GALLIUM_DRIVER=softpipe</code> ให้อัตโนมัติอยู่แล้ว ถ้ายังมีปัญหาให้ตรวจว่ามี <code>opengl32.dll</code> และ <code>libgallium_wgl.dll</code> อยู่ข้าง exe</td>
+    </tr>
+    <tr>
+      <td>ขึ้น error เกี่ยวกับ OpenGL ตอนเปิด</td>
+      <td>คัดลอก DLL ของ Mesa3D จาก zip มาไว้ข้าง exe (ตามหัวข้อติดตั้ง)</td>
+    </tr>
+    <tr>
+      <td>มี GPU ปกติแต่ OpenGL ไม่ทำงาน</td>
+      <td>ลองตั้ง environment variable <code>STS_RENDERER=wgpu</code> เพื่อใช้ DirectX 12</td>
+    </tr>
+    <tr>
+      <td>รหัสผ่านที่บันทึกไว้ใช้ไม่ได้ / ขึ้นข้อความ decrypt ไม่ได้</td>
+      <td>รหัสผ่านผูกกับบัญชี Windows ที่บันทึกไว้ ให้พิมพ์รหัสใหม่แล้วกด Save settings</td>
+    </tr>
+    <tr>
+      <td>log แจ้ง <code>invalid time</code></td>
+      <td>ค่าเวลาในช่องนั้นผิดรูปแบบหรือเกิน 24 ชั่วโมง ระบบจะข้ามช่องนั้นและรายงานใน log</td>
+    </tr>
+    <tr>
+      <td>เชื่อมต่อฐานข้อมูลไม่ได้</td>
+      <td>ตรวจ host/port/user/password/database และสิทธิ์ของบัญชี MySQL</td>
+    </tr>
+  </table>
+</section>
+
+<section id="more">
+  <h2><span class="num">9</span>เอกสารเพิ่มเติม</h2>
+  <ul>
+    <li><a href="moph-his-connect-service-time.html">เอกสาร MOPH HIS Connect Service Time API</a> (Markdown ในโปรเจกต์)</li>
+    <li><a href="https://github.com/mrit018/hosxpv3-service-time-sync-downloads/releases">หน้า Releases / ดาวน์โหลด</a></li>
+    <li><a href="https://docs.google.com/spreadsheets/d/1T0k-XLGdCASyrOM9af_WZiYWratqopD_5-5nTA50zUQ/edit?gid=0#gid=0">Data Dictionary ของ API ต้นฉบับ</a></li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  HOSxP Service Time Sync v0.2.1 · Built 2026-12-20 · Source code is private
+</footer>
+
+</body>
+</html>
